@@ -11,7 +11,7 @@ const root = path.join(__dirname, '..');
 test('the site builds with everything the page loads', () => {
   execFileSync(process.execPath, [path.join(root, 'scripts', 'build.js')], { stdio: 'pipe' });
   const site = path.join(root, 'site');
-  for (const file of ['index.html', 'review.js', 'app.js', 'board.js', 'play.js', 'styles.css', 'pieces/standard.svg', 'NOTICE.txt',
+  for (const file of ['favicon.ico', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'index.html', 'review.js', 'app.js', 'board.js', 'play.js', 'styles.css', 'pieces/standard.svg', 'NOTICE.txt',
     'engine/stockfish-19-lite-single.js', 'engine/stockfish-19-lite-single.wasm', 'engine/stockfish-19-single.js', 'engine/stockfish-19-single.wasm']) {
     assert.ok(fs.existsSync(path.join(site, file)), file);
   }

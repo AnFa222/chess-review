@@ -309,3 +309,4 @@ html { touch-action: manipulation; } /* no zoom on double tap */
 #palette { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 #palette button { min-width: 0; padding: 2px; }
 #palette svg { width: 100%; max-width: 36px; height: auto; }
+h1 img { vertical-align: -4px; border-radius: 5px; }

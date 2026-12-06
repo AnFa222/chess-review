@@ -50,7 +50,8 @@ load('web/api.js');
 fs.writeFileSync(path.join(site, 'review.js'), `(function () {\n'use strict';\nvar defs = {\n${bodies.join(',\n')}\n};\n${loader}})();\n`);
 
 // ---- the page
-for (const file of ['index.html', 'app.js', 'board.js', 'play.js', 'styles.css']) copy(path.join('ui', file), file);
+for (const file of ['index.html', 'app.js', 'board.js', 'play.js', 'styles.css', 'manifest.webmanifest']) copy(path.join('ui', file), file);
+for (const file of fs.readdirSync(path.join(root, 'assets'))) copy(path.join('assets', file), file);
 copy(path.join('node_modules', 'cm-chessboard', 'assets', 'pieces', 'standard.svg'), path.join('pieces', 'standard.svg'));
 
 // ---- the engines: lite always, and the full network on request

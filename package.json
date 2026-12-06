@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node scripts/build.js",
     "serve": "node scripts/serve.js",
-    "test": "node --test"
+    "test": "node --test test/web.test.js"
   },
   "license": "GPL-3.0-or-later",
   "private": true,

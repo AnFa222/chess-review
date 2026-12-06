@@ -1,0 +1,61 @@
+{
+  "name": "chess-review",
+  "version": "0.5.4",
+  "description": "Desktop chess game review powered by Stockfish",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "review": "node scripts/review-cli.js",
+    "openings": "node scripts/build-openings.js",
+    "dist": "electron-builder --win portable --publish never",
+    "installer": "electron-builder --win nsis --publish never",
+    "icon": "electron scripts/make-icon.js build"
+  },
+  "license": "GPL-3.0-or-later",
+  "type": "commonjs",
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "cm-chessboard": "^8.15.8",
+    "stockfish": "^19.0.1"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "private": true,
+  "author": "Chess Review",
+  "build": {
+    "appId": "local.chessreview",
+    "productName": "Chess Review",
+    "directories": {
+      "output": "dist"
+    },
+    "asar": false,
+    "files": [
+      "src/**/*",
+      "package.json",
+      "README.md",
+      "!node_modules/stockfish/bin/*",
+      "node_modules/stockfish/bin/stockfish-19-single.js",
+      "node_modules/stockfish/bin/stockfish-19-single.wasm"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "ChessReview-${version}-portable.exe"
+    },
+    "nsis": {
+      "artifactName": "ChessReview-Setup-${version}.exe",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Chess Review",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
+    }
+  }
+}
