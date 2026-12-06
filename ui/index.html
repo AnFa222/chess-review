@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self'; connect-src 'self' https://lichess.org https://api.chess.com; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess Review</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="sprite" hidden></div>
+  <header>
+    <h1>♞ Chess Review</h1>
+    <div class="toolbar">
+      <button id="btnImport" class="primary">Import</button>
+      <button id="btnEditor">Set up board</button>
+      <label>Depth <select id="depth">
+        <option value="10">10 · quick</option>
+        <option value="14" selected>14 · standard</option>
+        <option value="18">18 · deep</option>
+        <option value="22">22 · very deep</option>
+      </select></label>
+      <label>White rating <input id="ratingW" type="number" min="100" max="3500" placeholder="auto"></label>
+      <label>Black rating <input id="ratingB" type="number" min="100" max="3500" placeholder="auto"></label>
+      <button id="btnEngine" title="Choose the analysis engine">Engine…</button>
+      <button id="btnExport" disabled>Export PGN</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="board-column">
+      <div class="player" id="playerTop"></div>
+      <div class="board-row">
+        <div id="evalbar"><div id="evalfill"></div><span id="evaltext">0.00</span></div>
+        <div id="board"></div>
+      </div>
+      <div class="player" id="playerBottom"></div>
+      <div class="controls">
+        <button data-nav="start" title="Start (Home)">⏮</button>
+        <button data-nav="prev" title="Previous (←)">◀</button>
+        <button data-nav="next" title="Next (→)">▶</button>
+        <button data-nav="end" title="End">⏭</button>
+        <button id="btnFlip" title="Flip board (F)">⇅ Flip</button>
+        <button id="btnArrow" class="toggled" title="Show best-move arrow (B)">↗ Best move</button>
+        <button id="btnPlay" title="Play on from the position on the board">♟ Play from here</button>
+      </div>
+    </section>
+
+    <aside>
+      <select id="gameList" hidden></select>
+      <div class="actions">
+        <button id="btnReview" class="primary big" disabled>★ Game Review</button>
+        <button id="btnCancel" hidden>Cancel</button>
+      </div>
+      <progress id="progress" hidden></progress>
+      <div id="status" role="status"></div>
+
+      <nav class="tabs">
+        <button data-tab="coach" class="active">Coach</button>
+        <button data-tab="summary">Report</button>
+        <button data-tab="moves">Moves</button>
+      </nav>
+
+      <div id="tab-coach" class="tab">
+        <div id="coach"></div>
+        <div class="coach-actions">
+          <button id="btnRetry" hidden>↻ Retry</button>
+          <button id="btnKey" hidden>Next key moment</button>
+          <button id="btnBack" hidden>Back to game</button>
+        </div>
+        <div id="lines"></div>
+      </div>
+      <div id="tab-summary" class="tab" hidden></div>
+      <div id="tab-moves" class="tab" hidden><ol id="movelist"></ol></div>
+
+      <canvas id="graph" width="420" height="110" title="Click to jump to a move"></canvas>
+    </aside>
+  </main>
+
+  <dialog id="importDialog">
+    <h2>Import a game or position</h2>
+    <p class="hint">Paste PGN (one or many games), FEN, EPD, a SAN or UCI move list, a text diagram, or a lichess game link. You can also drop a file on the window.</p>
+    <textarea id="importText" rows="10" spellcheck="false" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 …"></textarea>
+    <div class="row">
+      <button id="btnLoadText" class="primary">Load</button>
+      <button id="btnLoadFile">Open file…</button>
+      <button id="btnSample">Sample game</button>
+    </div>
+    <h3>Fetch recent games by username</h3>
+    <div class="row">
+      <select id="site"><option value="chesscom">Chess.com</option><option value="lichess">Lichess</option></select>
+      <input id="username" placeholder="username">
+      <button id="btnFetch">Fetch</button>
+    </div>
+    <div id="importError" class="error"></div>
+    <div class="row end"><button id="btnCloseImport">Close</button></div>
+  </dialog>
+
+  <dialog id="editorDialog">
+    <h2>Set up a position</h2>
+    <p class="hint">Pick a piece, then click squares. Right-click clears a square.</p>
+    <div id="palette"></div>
+    <div id="editorBoard"></div>
+    <div class="row">
+      <label>To move <select id="editorTurn"><option value="w">White</option><option value="b">Black</option></select></label>
+      <button id="editorStart">Start position</button>
+      <button id="editorClear">Clear</button>
+    </div>
+    <div id="editorError" class="error"></div>
+    <div class="row end"><button id="editorCancel">Cancel</button><button id="editorUse" class="primary">Use position</button></div>
+  </dialog>
+
+  <dialog id="playDialog">
+    <h2>Play from this position</h2>
+    <p class="hint">Every move you make is judged as you go.</p>
+    <div class="row"><label>Play <select id="playOpponent"><option value="computer">against the computer</option><option value="self">both sides myself</option></select></label></div>
+    <div class="row" id="playAgainst">
+      <label>You are <select id="playColor"><option value="w">White</option><option value="b">Black</option></select></label>
+      <label>Computer <select id="playLevel"><option value="beginner">Beginner</option><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option><option value="maximum">Maximum</option></select></label>
+    </div>
+    <div class="row end"><button id="playCancel">Cancel</button><button id="playStart" class="primary">Start</button></div>
+  </dialog>
+
+  <dialog id="promoDialog"><div id="promoChoices"></div></dialog>
+
+  <dialog id="engineDialog">
+    <h2>Analysis engine</h2>
+    <p class="hint">Everything runs on your own device. Nothing about your games is sent anywhere.</p>
+    <label class="choice"><input type="radio" name="engine" value="fast"> <b>Fast</b>: small download (about 2 MB). Scores are less exact than the desktop app's.</label>
+    <label class="choice"><input type="radio" name="engine" value="strong"> <b>Strong</b>: downloads about 99 MB the first time, then should be kept by your browser. Matches the desktop app.</label>
+    <progress id="engineProgress" hidden></progress>
+    <div id="engineError" class="error"></div>
+    <div class="row end"><button id="engineCancel">Cancel</button><button id="engineSave" class="primary">Use this engine</button></div>
+  </dialog>
+
+  <footer>
+    <span>Chess Review runs Stockfish in your browser.</span>
+    <a id="sourceLink" href="NOTICE.txt">Licences</a>
+    <a id="sourceCode" href="NOTICE.txt" hidden>Source code</a>
+  </footer>
+
+  <script src="review.js"></script>
+  <script src="board.js"></script>
+  <script src="app.js"></script>
+  <script src="play.js"></script>
+</body>
+</html>

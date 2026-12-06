@@ -1,0 +1,11 @@
+Chess Review (web version)
+
+This site runs the Stockfish chess engine (https://stockfishchess.org) in your browser.
+Stockfish is licensed under the GNU General Public License, version 3 (see COPYING-stockfish.txt),
+so this program is too: GPL-3.0-or-later. The source code of this site, including how the
+engine files are obtained, is in the repository linked from the page footer.
+
+Other material:
+- chess.js, BSD-2-Clause, Jeff Hlywa.
+- Piece graphics from cm-chessboard (Wikimedia set), CC BY-SA 3.0.
+- Opening names: lichess-org/chess-openings, CC0 (public domain).

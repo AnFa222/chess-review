@@ -1,0 +1,17 @@
+{
+  "name": "chess-review-web",
+  "version": "0.5.2",
+  "description": "Chess game review that runs in the browser, powered by Stockfish",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "serve": "node scripts/serve.js",
+    "test": "node --test"
+  },
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "cm-chessboard": "^8.15.8",
+    "stockfish": "^19.0.1"
+  }
+}

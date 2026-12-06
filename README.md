@@ -1,0 +1,42 @@
+# Chess Review, web version
+
+The Chess Review desktop app, running entirely in the browser: Stockfish runs in Web Workers on the visitor's own device, so there is no server to pay for and no game leaves the page.
+
+A separate copy of the desktop app's code (`core/` and `ui/`), plus two browser-only files in `web/` that replace Electron's main process (`api.js`) and the engine driver (`engine.js`). Changes to the desktop app are not picked up automatically.
+
+## Try it
+
+```
+npm install
+npm run build
+npm run serve
+```
+
+Then open http://localhost:8080. `npm test` checks the build and the packed code.
+
+## Publish on GitHub Pages
+
+1. Create a **public** repository (the GPL requires the source to be available) and push this folder to its `main` branch.
+2. In the repository, open **Settings > Pages** and set **Source** to **GitHub Actions**.
+3. The workflow in `.github/workflows/pages.yml` builds and publishes the site. The address appears in the workflow run, usually `https://<user>.github.io/<repository>/`.
+
+The engine files are not stored in the repository: the workflow takes them from the `stockfish` package.
+
+## Engines
+
+| | Download | Notes |
+|---|---|---|
+| Fast (default) | about 2 MB | Lite network. Quicker to start, less exact scores |
+| Strong | about 99 MB, once | Full network, the same as the desktop app. Gave identical results on the test game |
+
+Each review runs several engines in parallel, chosen from the device's processors and memory (at most 8 for Fast and 4 for Strong).
+
+## Limits
+
+- The layout is the desktop layout. It is not adapted to phones yet.
+- Memory is the constraint: the Strong engine needs roughly half a gigabyte per copy.
+- Browsers may refuse game downloads from sites that do not allow it; Lichess and Chess.com do.
+
+## Licence
+
+GPL-3.0-or-later, because it includes Stockfish. See `LICENSE`, `NOTICE.txt`.
