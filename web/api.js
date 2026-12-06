@@ -65,6 +65,10 @@ window.api = {
     return { sprite: await response.text(), labels: LABELS };
   },
   async importText(text) { return importers.importText(text); },
+  async readClipboard() {
+    if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error('Clipboard not available');
+    return navigator.clipboard.readText();
+  },
   async importUrl(url) { return importers.importUrl(url); },
   async importUser(site, username) { return importers.importUser(site, username); },
   async openFile() {

@@ -698,6 +698,30 @@ function buildPalette() {
 
 $('btnImport').onclick = () => { $('importError').textContent = ''; $('importDialog').showModal(); };
 $('btnCloseImport').onclick = () => $('importDialog').close();
+$('btnPaste').onclick = async () => {
+  $('importError').textContent = '';
+  try {
+    const text = await window.api.readClipboard();
+    if (!text || !text.trim()) throw new Error('The clipboard has no text.');
+    $('importText').value = text;
+  } catch (e) {
+    $('importError').textContent = e.message === 'The clipboard has no text.' ? e.message : 'The page could not read the clipboard. Press and hold in the box, then choose Paste.';
+    $('importText').focus();
+  }
+};
+// On a small screen the Game Review button sits in the top bar, which frees room for the coach.
+const smallScreen = matchMedia('(max-width: 820px), (max-height: 560px)');
+const placeReviewButton = () => {
+  const actions = document.querySelector('.actions');
+  if (smallScreen.matches) $('btnMore').after(actions);
+  else $('progress').before(actions);
+};
+smallScreen.addEventListener('change', placeReviewButton);
+placeReviewButton();
+$('btnMore').onclick = () => {
+  const open = $('moreTools').classList.toggle('open');
+  $('btnMore').setAttribute('aria-expanded', String(open));
+};
 $('btnLoadText').onclick = () => {
   const text = $('importText').value.trim();
   runImport(/^(https?:\/\/)?(www\.)?(lichess\.org|chess\.com)\/\S+$/i.test(text) ? window.api.importUrl(text) : window.api.importText(text));

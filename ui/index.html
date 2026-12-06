@@ -14,6 +14,8 @@
     <h1>♞ Chess Review</h1>
     <div class="toolbar">
       <button id="btnImport" class="primary">Import</button>
+      <button id="btnMore" class="only-small" aria-expanded="false" aria-controls="moreTools">⋯ Options</button>
+      <div class="more" id="moreTools">
       <button id="btnEditor">Set up board</button>
       <label>Depth <select id="depth">
         <option value="10">10 · quick</option>
@@ -26,6 +28,7 @@
       <button id="btnEngine" title="Choose the analysis engine">Engine…</button>
       <button id="btnExport" disabled>Export PGN</button>
       <a id="btnDesktop" class="button" href="#" target="_blank" rel="noopener" hidden>⬇ Desktop app</a>
+      </div>
     </div>
   </header>
 
@@ -42,9 +45,9 @@
         <button data-nav="prev" title="Previous (←)">◀</button>
         <button data-nav="next" title="Next (→)">▶</button>
         <button data-nav="end" title="End">⏭</button>
-        <button id="btnFlip" title="Flip board (F)">⇅ Flip</button>
-        <button id="btnArrow" class="toggled" title="Show best-move arrow (B)">↗ Best move</button>
-        <button id="btnPlay" title="Play on from the position on the board">♟ Play from here</button>
+        <button id="btnFlip" title="Flip board (F)" aria-label="Flip board">⇅<span class="label"> Flip</span></button>
+        <button id="btnArrow" class="toggled" title="Show best-move arrow (B)" aria-label="Best-move arrow">↗<span class="label"> Best move</span></button>
+        <button id="btnPlay" title="Play on from the position on the board" aria-label="Play from here">♟<span class="label"> Play from here</span></button>
       </div>
     </section>
 
@@ -82,7 +85,10 @@
   <dialog id="importDialog">
     <h2>Import a game or position</h2>
     <p class="hint">Paste PGN (one or many games), FEN, EPD, a SAN or UCI move list, a text diagram, or a lichess game link. You can also drop a file on the window.</p>
-    <textarea id="importText" rows="10" spellcheck="false" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 …"></textarea>
+    <div class="paste-wrap">
+      <textarea id="importText" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 …"></textarea>
+      <button id="btnPaste" type="button" title="Paste what you copied">📋 Paste</button>
+    </div>
     <div class="row">
       <button id="btnLoadText" class="primary">Load</button>
       <button id="btnLoadFile">Open file…</button>
