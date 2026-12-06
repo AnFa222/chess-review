@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self'; connect-src 'self' https://lichess.org https://api.chess.com; img-src 'self' data:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self'; connect-src 'self' https://lichess.org https://api.chess.com https://api.github.com; img-src 'self' data:">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chess Review</title>
   <link rel="stylesheet" href="styles.css">
@@ -24,6 +24,7 @@
       <label>Black rating <input id="ratingB" type="number" min="100" max="3500" placeholder="auto"></label>
       <button id="btnEngine" title="Choose the analysis engine">Engine…</button>
       <button id="btnExport" disabled>Export PGN</button>
+      <a id="btnDesktop" class="button" href="#" target="_blank" rel="noopener" hidden>⬇ Desktop app</a>
     </div>
   </header>
 

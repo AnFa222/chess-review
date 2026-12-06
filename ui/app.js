@@ -759,14 +759,31 @@ $('engineSave').onclick = async () => {
 };
 showEngine();
 
-// Where the source code lives, when the site is on GitHub Pages.
-{
+// Where the source code and the desktop app live, when the site is on GitHub Pages.
+// ?repo=owner/name points the links elsewhere, for trying it out.
+const repoName = (() => {
+  const given = new URLSearchParams(location.search).get('repo');
+  if (/^[\w.-]+\/[\w.-]+$/.test(given || '')) return given;
   const match = location.hostname.match(/^([^.]+)[.]github[.]io$/);
   const repo = location.pathname.split('/')[1];
-  if (match && repo) {
-    $('sourceCode').href = `https://github.com/${match[1]}/${repo}`;
-    $('sourceCode').hidden = false;
-  }
+  return match && repo ? `${match[1]}/${repo}` : null;
+})();
+if (repoName) {
+  $('sourceCode').href = `https://github.com/${repoName}`;
+  $('sourceCode').hidden = false;
+  $('btnDesktop').href = `https://github.com/${repoName}/releases/latest`;
+  $('btnDesktop').hidden = false;
+  // Go straight to the Windows installer when a release has one.
+  fetch(`https://api.github.com/repos/${repoName}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((release) => {
+      const asset = release && (release.assets || []).find((a) => /setup.*[.]exe$/i.test(a.name)) || (release && (release.assets || []).find((a) => /[.]exe$/i.test(a.name)));
+      if (!asset) return;
+      $('btnDesktop').href = asset.browser_download_url;
+      $('btnDesktop').title = `Windows app, ${release.tag_name}, ${Math.round(asset.size / 1e6)} MB. Windows may warn that it is from an unknown publisher.`;
+      $('btnDesktop').removeAttribute('target');
+    })
+    .catch(() => {}); // the link to the releases page stays
 }
 
 $('btnEditor').onclick = () => {

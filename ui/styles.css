@@ -196,3 +196,7 @@ footer { display: flex; gap: 16px; justify-content: center; padding: 8px; font-s
 footer a { color: #b3b3b0; }
 .choice { display: block; margin: 10px 0; line-height: 1.4; }
 #engineDialog { max-width: 460px; }
+
+a.button { display: inline-block; padding: 5px 11px; border: 1px solid #55514c; border-radius: 6px; background: var(--panel2); color: var(--text); text-decoration: none; font: inherit; }
+a.button:hover { filter: brightness(1.15); }
+a.button[hidden] { display: none; }
