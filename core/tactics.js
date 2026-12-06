@@ -90,9 +90,10 @@ function hasSafeMove(fen, square) {
 
 /**
  * Does this move offer a real piece sacrifice? Returns {square, piece, amount,
- * capture} for the offered piece, or null.
+ * capture} for the offered piece, or null. With `strict`, a piece that was already
+ * en prise before the move does not count: the move did not offer it.
  */
-function findSacrifice(fenBefore, move) {
+function findSacrifice(fenBefore, move, { strict = false } = {}) {
   const after = new Chess(move.after);
   const gained = (move.captured ? VALUE[move.captured] : 0) + (move.promotion ? VALUE[move.promotion] - 1 : 0);
   const hungBefore = new Set(hangingPieces(fenBefore, move.color).map((t) => t.square));
@@ -108,7 +109,7 @@ function findSacrifice(fenBefore, move) {
 
     const origin = target.square === move.to ? move.from : target.square;
     // A piece that was already lost with nowhere to go is not a sacrifice.
-    if (hungBefore.has(origin) && !hasSafeMove(fenBefore, origin)) continue;
+    if (hungBefore.has(origin) && (strict || !hasSafeMove(fenBefore, origin))) continue;
     return { square: target.square, piece: target.piece, amount, capture: target.move.san };
   }
   return null;

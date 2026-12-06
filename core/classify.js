@@ -76,8 +76,13 @@ function classifyMove({ move, before, after, rating, isBook, previous }) {
   }
 
   if (pointsLost <= 0.02) {
-    const sacrifice = findSacrifice(move.before, move);
-    const winningAnyway = alternativePoints !== null && alternativePoints >= 0.95;
+    // A sacrifice offers a piece that was safe before the move.
+    // Answering a check, or walking the king, is not offering material.
+    const forcedOrKing = move.piece === 'k' || new Chess(move.before).inCheck();
+    const sacrifice = !forcedOrKing && findSacrifice(move.before, move, { strict: true });
+    // Chess.com: the player must not already be completely winning without it.
+    // Expected points flatten at lower ratings, so also look at the plain score.
+    const winningAnyway = pointsBefore >= 0.9 || (alternativePoints !== null && alternativePoints >= 0.95) || isDecidedWithout(alternative, color);
     if (sacrifice && pointsAfter >= 0.45 && !winningAnyway && !isStillMatingWithoutIt(alternative, color)) {
       result.sacrifice = sacrifice;
       return done('brilliant');
@@ -123,6 +128,15 @@ function givenAway(move, best, played) {
   const got = materialSwing(move.before, [toUci(move), ...played.pv], move.color, 9);
   // Lines are less certain than an immediate capture, so ask for a piece's worth.
   return got <= -2 && kept - got >= 3 ? { amount: kept - got } : null;
+}
+
+/** Even the best other move keeps three pawns or more, or a forced mate. */
+const DECIDED_CENTIPAWNS = 300;
+function isDecidedWithout(alternative, color) {
+  if (!alternative) return false;
+  const sign = color === 'w' ? 1 : -1;
+  const { type, value } = alternative.score;
+  return type === 'mate' ? sign * value > 0 : sign * value >= DECIDED_CENTIPAWNS;
 }
 
 function isStillMatingWithoutIt(alternative, color) {
