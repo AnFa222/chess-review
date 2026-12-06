@@ -33,10 +33,14 @@ Each review runs several engines in parallel, chosen from the device's processor
 
 ## Limits
 
-- The layout is the desktop layout. It is not adapted to phones yet.
+- Phones are supported but tested only in a desktop browser with a phone-sized window, not on real devices.
 - Memory is the constraint: the Strong engine needs roughly half a gigabyte per copy.
 - Browsers may refuse game downloads from sites that do not allow it; Lichess and Chess.com do.
 
 ## Licence
 
 GPL-3.0-or-later, because it includes Stockfish. See `LICENSE`, `NOTICE.txt`.
+
+## Phones and tablets
+
+The page scales down: below 820 pixels wide (or on a phone held sideways) the board and panel stack or sit side by side, buttons are larger, and pieces can be tapped or dragged. On a phone the site runs fewer engine copies (3 for Fast, 1 for Strong), hides the Windows download button, and recommends Fast, because browsers close pages that use too much memory.

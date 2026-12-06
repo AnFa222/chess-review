@@ -8,17 +8,24 @@ const ENGINES = {
 };
 const POSITIONS_PER_ENGINE = 6;
 
+/** Phones and tablets: less memory to spare, and the browser closes a page that uses too much. */
+function isMobile() {
+  const agent = navigator.userAgent || '';
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(agent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ''));
+}
+const MOBILE_WORKERS = { fast: 3, strong: 1 };
+
 /**
  * How many engines to run: one per two logical processors at most, no more than
  * about half of the device's memory allows (browsers tend to report 8 GB at
  * most, or nothing), no more than the game needs, and a ceiling per engine type.
  */
-function defaultPoolSize({ kind = 'fast', positions = Infinity, threads = navigator.hardwareConcurrency || 4, memoryGb = navigator.deviceMemory || 4 } = {}) {
+function defaultPoolSize({ kind = 'fast', positions = Infinity, threads = navigator.hardwareConcurrency || 4, memoryGb = navigator.deviceMemory || 4, mobile = isMobile() } = {}) {
   const config = ENGINES[kind];
   const byProcessor = Math.ceil(threads / 2);
   const byMemory = Math.floor((memoryGb * 1024 * 0.5) / config.memoryMb);
   const byWork = Math.ceil(positions / POSITIONS_PER_ENGINE);
-  return Math.max(1, Math.min(byProcessor, byMemory, byWork, config.maxWorkers));
+  return Math.max(1, Math.min(byProcessor, byMemory, byWork, mobile ? MOBILE_WORKERS[kind] : config.maxWorkers));
 }
 
 class UciEngine {
@@ -202,4 +209,4 @@ async function download(kind, onProgress) {
   }));
 }
 
-module.exports = { UciEngine, EnginePool, ENGINES, defaultPoolSize, parseInfo, download };
+module.exports = { UciEngine, EnginePool, ENGINES, defaultPoolSize, isMobile, parseInfo, download };

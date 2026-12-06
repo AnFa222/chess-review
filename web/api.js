@@ -3,7 +3,7 @@
 // Exposes the same `window.api` the interface already uses.
 
 const { Chess } = require('chess.js');
-const { UciEngine, EnginePool, ENGINES, defaultPoolSize, download } = require('./engine');
+const { UciEngine, EnginePool, ENGINES, defaultPoolSize, isMobile, download } = require('./engine');
 const { reviewGame, evaluateMove, terminalAnalysis } = require('../core/review');
 const importers = require('../core/importers');
 const { formatScore, expectedPoints } = require('../core/scoring');
@@ -133,6 +133,8 @@ window.api = {
     const move = playUci(chess, uci);
     return { uci: toUci(move), san: move.san, fen: chess.fen(), over: gameOver(chess) };
   },
+
+  isMobile() { return isMobile(); },
 
   /** Which engine is in use, and what each costs. */
   engine() {

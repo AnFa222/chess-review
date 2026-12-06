@@ -31,3 +31,18 @@ test('the packed review code reviews a game without any browser engine', async (
   assert.strictEqual(JSON.stringify((await api.targets(games[0].startFen, 'g1')).sort()), JSON.stringify(['f3', 'h3']));
   assert.match(await api.gameOver(games[0].startFen, ['f2f3', 'e7e5', 'g2g4', 'd8h4']), /Black wins/);
 });
+
+test('phones are recognised, and the page is built to scale down', () => {
+  const load = (userAgent) => {
+    const window = { localStorage: { getItem: () => null } };
+    const sandbox = { window, localStorage: window.localStorage, navigator: { userAgent, hardwareConcurrency: 8, maxTouchPoints: 5, platform: 'Linux armv8l' }, document: {}, console, setTimeout, clearTimeout, URL, Blob: class {}, AbortController, AbortSignal };
+    vm.createContext(sandbox);
+    vm.runInContext(fs.readFileSync(path.join(root, 'site', 'review.js'), 'utf8'), sandbox);
+    return window.api;
+  };
+  assert.strictEqual(load('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148').isMobile(), true);
+  assert.strictEqual(load('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130 Safari/537.36').isMobile(), false);
+  const html = fs.readFileSync(path.join(root, 'site', 'index.html'), 'utf8');
+  assert.match(html, /name="viewport" content="width=device-width/);
+  assert.match(fs.readFileSync(path.join(root, 'site', 'styles.css'), 'utf8'), /@media \(max-width: 820px\)/);
+});

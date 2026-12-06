@@ -734,6 +734,7 @@ $('btnEngine').onclick = () => {
   $('engineError').textContent = '';
   $('engineProgress').hidden = true;
   document.querySelector(`input[name=engine][value=${window.api.engine().kind}]`).checked = true;
+  $('mobileNote').hidden = !window.api.isMobile();
   $('engineDialog').showModal();
 };
 $('engineCancel').onclick = () => $('engineDialog').close();
@@ -772,7 +773,8 @@ if (repoName) {
   $('sourceCode').href = `https://github.com/${repoName}`;
   $('sourceCode').hidden = false;
   $('btnDesktop').href = `https://github.com/${repoName}/releases/latest`;
-  $('btnDesktop').hidden = false;
+  // The desktop app is Windows only, so it is no use on a phone.
+  $('btnDesktop').hidden = window.api.isMobile();
   // Go straight to the Windows installer when a release has one.
   fetch(`https://api.github.com/repos/${repoName}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } })
     .then((r) => (r.ok ? r.json() : null))
